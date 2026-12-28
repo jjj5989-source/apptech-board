@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1C2026">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>앱테크·응모 보드</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #000000;
+    --on-key: #FFFFFF;
+    --red: #DC2626;
+    --red-bg: rgba(220, 38, 38, .10);
+    --amber: #B45309;
+    --amber-bg: rgba(180, 83, 9, .10);
+    --green: #15803D;
+    --green-bg: rgba(21, 128, 61, .11);
+    --blue: #1D4ED8;
+    --blue-bg: rgba(29, 78, 216, .10);
+    --shadow-float: 0 8px 28px rgba(0, 0, 0, .14);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgba(255, 255, 255, .07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --red: #F87171;
+      --red-bg: rgba(248, 113, 113, .16);
+      --amber: #FBBF24;
+      --amber-bg: rgba(251, 191, 36, .16);
+      --green: #4ADE80;
+      --green-bg: rgba(74, 222, 128, .16);
+      --blue: #60A5FA;
+      --blue-bg: rgba(96, 165, 250, .16);
+      --shadow-float: 0 8px 28px rgba(0, 0, 0, .42);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--ground);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", Pretendard, system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  @media (min-width: 720px) {
+    .wrap {
+      padding: 24px 24px calc(40px + env(safe-area-inset-bottom));
+      gap: 16px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 16px;
+      align-items: start;
+    }
+  }
+  .grid-2 {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .install-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--card);
+    border-radius: 16px;
+    padding: 12px 14px;
+  }
+  .install-banner.show { display: flex; }
+  .install-text { font-size: 13px; color: var(--text); font-weight: 600; }
+  .install-btn {
+    appearance: none;
+    border: 0;
+    border-radius: 10px;
+    min-height: 40px;
+    padding: 0 14px;
+    background: var(--key);
+    color: var(--on-key);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .hero {
+    border-radius: 20px;
+    padding: 20px;
+    overflow: hidden;
+    background: #1C2026;
+    color: #FFFFFF;
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .hero-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, .78);
+  }
+  .hero-date {
+    font-size: 12px;
+    color: rgba(255, 255, 255, .72);
+    white-space: nowrap;
+  }
+  .hero-num-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .hero-num {
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  .hero-unit {
+    font-size: 19px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, .74);
+  }
+  .hero-sub {
+    margin-top: 4px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, .74);
+  }
+  .hero-stats {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .hero-stat {
+    background: rgba(255, 255, 255, .12);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .hero-stat-label {
+    font-size: 12px;
+    color: rgba(255, 255, 255, .74);
+  }
+  .hero-stat-val {
+    margin-top: 2px;
+    font-size: 17px;
+    font-weight: 700;
+    color: #FFFFFF;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 18px 16px;
+    min-width: 0;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding: 0 2px;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .card-meta {
+    font-size: 13px;
+    color: var(--quiet);
+    white-space: nowrap;
+  }
+
+  .quiz-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .quiz-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: var(--fill);
+    transition: opacity 160ms ease-out;
+  }
+  .quiz-row.done { opacity: .56; }
+  .check-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    width: 44px;
+    height: 44px;
+    margin: -6px 0 -6px -8px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex: 0 0 auto;
+    transition: transform 120ms ease-out;
+  }
+  .check-btn:active { transform: scale(.92); }
+  .check-box {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    border: 1.5px solid var(--quiet);
+    display: grid;
+    place-items: center;
+    color: var(--on-key);
+    transition: background 140ms ease-out, border-color 140ms ease-out;
+  }
+  .check-box svg {
+    width: 14px;
+    height: 14px;
+    opacity: 0;
+    transition: opacity 120ms ease-out;
+  }
+  .quiz-row.done .check-box {
+    background: var(--key);
+    border-color: var(--key);
+  }
+  .quiz-row.done .check-box svg { opacity: 1; }
+  .quiz-info {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .quiz-name {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .quiz-desc {
+    font-size: 12px;
+    color: var(--quiet);
+    margin-top: 2px;
+    line-height: 1.3;
+  }
+  .quiz-row.done .quiz-name {
+    text-decoration: line-through;
+    color: var(--quiet);
+  }
+  .copy-btn {
+    appearance: none;
+    border: 0;
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    min-height: 44px;
+    padding: 0 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex: 0 0 auto;
+    transition: transform 120ms ease-out, background 120ms ease-out, color 120ms ease-out;
+  }
+  .copy-btn:active { transform: scale(.96); }
+  .copy-btn.copied {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .status-pill {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+  .pill-quiet { background: var(--card); color: var(--quiet); }
+  .pill-amber { background: var(--amber-bg); color: var(--amber); }
+  .pill-green { background: var(--green-bg); color: var(--green); }
+  .pill-red { background: var(--red-bg); color: var(--red); }
+  .pill-blue { background: var(--blue-bg); color: var(--blue); }
+
+  .chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    margin-bottom: 10px;
+    scrollbar-width: none;
+    min-width: 0;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    appearance: none;
+    border: 0;
+    border-radius: 999px;
+    min-height: 40px;
+    padding: 0 14px;
+    background: var(--fill);
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    flex: 0 0 auto;
+  }
+  .chip.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+
+  .entry-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .entry-row {
+    appearance: none;
+    border: 0;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 54px;
+    padding: 10px 8px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .entry-row:active { background: var(--fill); }
+  .entry-main { flex: 1 1 auto; min-width: 0; }
+  .entry-org { font-size: 14px; font-weight: 600; line-height: 1.3; }
+  .entry-sub { font-size: 12px; color: var(--quiet); margin-top: 2px; line-height: 1.35; }
+  .entry-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex: 0 0 auto;
+  }
+  .dday { font-size: 13px; font-weight: 700; color: var(--text); }
+  .dday.today { color: var(--blue); }
+  .dday.soon { color: var(--amber); }
+  .dday.muted { color: var(--quiet); font-weight: 500; }
+
+  .hint-line {
+    font-size: 12px;
+    color: var(--quiet);
+    margin: 4px 2px 0;
+    line-height: 1.4;
+  }
+  .section-note {
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 13px;
+    color: var(--quiet);
+    line-height: 1.45;
+  }
+  .section-note strong { color: var(--text); font-weight: 600; }
+  .section-note a { color: var(--blue); font-weight: 600; text-decoration: none; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 16px);
+    background: var(--key);
+    color: var(--on-key);
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: var(--shadow-float);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 160ms ease-out, transform 160ms ease-out;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="install-banner" id="installBanner">
+    <span class="install-text">홈 화면에 앱처럼 설치할 수 있어요</span>
+    <button class="install-btn" id="installBtn">앱 설치</button>
+  </div>
+
+  <section class="hero">
+    <div class="hero-top">
+      <p class="hero-title">앱테크·응모 보드</p>
+      <span class="hero-date" id="todayLabel">2026.12.28 (월)</span>
+    </div>
+    <div class="hero-num-row">
+      <span class="hero-num" id="totalCount">39</span>
+      <span class="hero-unit">건 응모</span>
+    </div>
+    <div class="hero-sub">12월 7일~28일 누적 · 오늘 KIGAM 완료, 광주인재 보류</div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-label">오늘 퀴즈</div>
+        <div class="hero-stat-val" id="quizDoneStat">0/5</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-label">발표 대기</div>
+        <div class="hero-stat-val" id="waitStat">33건</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-label">당첨</div>
+        <div class="hero-stat-val" id="winStat">0건</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid-2">
+    <div class="col">
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">오늘의 퀴즈 정답</h2>
+          <span class="card-meta" id="quizMeta">12월 28일</span>
+        </div>
+        <div class="quiz-list" id="quizList"></div>
+        <p class="hint-line">정답 버튼을 누르면 복사되고, 왼쪽 네모로 입력 완료를 표시해요.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">적립 · 보류 메모</h2>
+          <span class="card-meta">마지막 확인 12/17</span>
+        </div>
+        <div class="section-note">
+          <strong>네이버페이 클릭 적립</strong> · 마지막 잔액 <strong>1,075원</strong><br>
+          12월 18일~28일은 로그인 보안 확인(가상 영수증)으로 매일 1회 시도 후 중단 중이에요.
+        </div>
+        <div style="height:8px"></div>
+        <div class="section-note">
+          <strong>광주인재평생교육진흥원 (보류)</strong> · 마감 2027-01-05<br>
+          웹진 만족도 조사 · 배민 5만/올리브영 1만/커피 200명<br>
+          네이버 로그인 필수라 보류했어요.
+          <a href="https://form.naver.com/response/KPHI7f3KADj" target="_blank" rel="noopener">직접 열기</a>
+        </div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">응모 · 발표 현황</h2>
+          <span class="card-meta" id="entryCountMeta">39건</span>
+        </div>
+        <div class="chips" id="filterChips"></div>
+        <div class="entry-list" id="entryList"></div>
+        <p class="hint-line">항목을 누르면 상태가 대기 → 당첨 → 미당첨 순으로 바뀌어요.</p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">복사했어요</div>
+
+<script>
+const QUIZZES = [
+  { id: 'q-1228-kb-08', name: '카뱅 AI 이모지 · 08:00', desc: '운송수단 이모지', answer: '플랫폼', type: 'answer' },
+  { id: 'q-1228-kb-ox', name: '카뱅 OX 퀴즈 · 08:00', desc: 'Apple Pay 실물카드 취소', answer: 'X', type: 'answer' },
+  { id: 'q-1228-kp-10', name: '카페이 퀴즈타임 · 10:00', desc: '연말정산 기부 빈칸', answer: '고향사랑', type: 'answer' },
+  { id: 'q-1228-kb-12', name: '카뱅 AI 이모지 · 12:00', desc: '금융 관련 이모지', answer: '명세서', type: 'answer' },
+  { id: 'q-1228-kp-13', name: '카페이 퀴즈타임 · 13:00', desc: '내 보험 탐험 빈칸', answer: '보너스', type: 'answer' },
+  { id: 'q-1228-kb-20', name: '카뱅 AI 이모지 · 20:00', desc: '20:05 자동 확인 예정', badge: '공개 대기', badgeClass: 'pill-quiet', type: 'pending' },
+  { id: 'q-1228-np-09', name: '네이버페이 클릭 · 09:00', desc: '하루 1회 시도 완료', badge: '보안 중단', badgeClass: 'pill-amber', type: 'pending' }
+];
+
+const ENTRIES = [
+  { id: 'e-jeju', org: '제주관광공사', title: '제주 관광 데이터 한 판!', date: '2026-12-28', prize: '네이버페이 1만 원 (50명)', how: '홈페이지 발표 · 14:05 확인', defaultStatus: 'wait', group: 'dated' },
+  { id: 'e-busan', org: '부산경제진흥원', title: 'BEST 지원사업 투표', date: '2026-12-29', prize: '투썸 세트 (20명)', how: '이메일 개별 발송', defaultStatus: 'wait', group: 'dated' },
+  { id: 'e-seongnam', org: '성남시장애인가족지원센터', title: '행복을 잇는 가로세로 퀴즈', date: '2026-12-29', prize: '다이소 5천 원 (선착순 200명)', how: '문자 개별 발송', defaultStatus: 'wait', group: 'dated' },
+  { id: 'e-moef', org: '기획예산처', title: '정책 MVP 심사 투표', date: '2026-12-30', prize: '커피쿠폰 2만 원 (100명)', how: '12/30~31 문자 발송', defaultStatus: 'wait', group: 'dated' },
+  { id: 'e-nps-ox', org: '국민연금공단', title: '웹진 하반기 OX 퀴즈', date: '2026-12-31', prize: '경품 추첨', how: '17:00 당첨 문자', defaultStatus: 'wait', group: 'dated' },
+  { id: 'e-unif', org: '통일부 통일플러스센터', title: '홈페이지 만족도 설문조사', date: '2027-01-04', prize: '스타벅스 아메리카노 (50명)', how: '공지사항 발표 · 11:05 확인', defaultStatus: 'wait', group: 'dated' },
+  { id: 'e-nabo', org: '국회예산정책처', title: '12월 재정퀴즈', date: '2027-01-05', prize: '커피쿠폰 (30명)', how: '공지 게시 후 발송 · 11:05 확인', defaultStatus: 'wait', group: 'dated' },
+  { id: 'e-sen', org: '서울시교육청', title: '서울교육비전 집중탐사', date: '2027-01-08', prize: '경품 추첨', how: '캠페인 페이지 · 11:05 확인', defaultStatus: 'wait', group: 'dated' },
+  { id: 'e-suncheon', org: '순천시', title: '순천소식지 만족도 설문', date: '2027-01-08', prize: '기프티콘 1만 원 (50명)', how: '개별 연락', defaultStatus: 'wait', group: 'dated' },
+  { id: 'e-nibr', org: '국립생물자원관', title: '생물지기 겨울호 이모지 퀴즈', date: '2027-03-15', prize: '컬쳐랜드 2만 원 (15명)', how: '경품 발송일', defaultStatus: 'wait', group: 'dated' },
+
+  { id: 'e-kigam', org: '한국지질자원연구원(KIGAM)', title: 'e-소식지·SNS 만족도조사 (12/28 응모)', date: '', prize: '네이버페이 1만 원 (30명)', how: '발표일 미기재 · 개별 안내', defaultStatus: 'wait', group: 'undated' },
+  { id: 'e-kocca', org: '한국콘텐츠진흥원(KOCCA)', title: 'SNS 만족도 조사 (12/27 응모)', date: '', prize: '네이버페이 1만 원 (250명)', how: '발표일 미기재 · 개별 안내', defaultStatus: 'wait', group: 'undated' },
+  { id: 'e-gwangmyeong', org: '광명시', title: '공공자전거 광명이 만족도 조사', date: '', prize: '커피쿠폰 (50명)', how: '문자 개별 발송', defaultStatus: 'wait', group: 'undated' },
+  { id: 'e-mof', org: '해양수산부 연안포털', title: '연안상식 퀴즈 이벤트', date: '', prize: '기프티콘 5천 원 (100명)', how: '발표일 미표기', defaultStatus: 'wait', group: 'undated' },
+  { id: 'e-mfds', org: '식품의약품안전처', title: '마약청정 대한민국 만족도 조사', date: '', prize: '기프티콘 3천 원 (40명)', how: '12/27 마감 · 추첨', defaultStatus: 'wait', group: 'undated' },
+  { id: 'e-iurc', org: '인천 도시재생지원센터', title: '홈페이지 만족도 조사', date: '', prize: '메가커피 아메리카노 (전원)', how: '12/26 마감', defaultStatus: 'wait', group: 'undated' },
+  { id: 'e-korail', org: '코레일', title: '한국철도 베스트 서비스 투표', date: '', prize: '아메리카노 1잔 (500명)', how: '12/31 마감 · 개별 연락', defaultStatus: 'wait', group: 'undated' },
+  { id: 'e-airkorea', org: '한국환경공단', title: '에어코리아 고객만족도 조사', date: '', prize: 'GS25 5천 원 (200명)', how: '12/31 마감', defaultStatus: 'wait', group: 'undated' },
+  { id: 'e-incheon-c', org: '인천광역시의회', title: '인천의정소식 166호 이벤트', date: '', prize: '커피쿠폰 (6명)', how: '167호 발간 시 개별 안내', defaultStatus: 'wait', group: 'undated' },
+  { id: 'e-motie', org: '산업통상부', title: '월간 통상 12월호 독자 퀴즈', date: '', prize: '커피쿠폰 (10명)', how: '12/31 마감 · 개별 연락', defaultStatus: 'wait', group: 'undated' },
+  { id: 'e-smc', org: '서울특별시의회', title: '서울의회 vol.290 낱말퀴즈', date: '', prize: '투썸 세트 (10명)', how: '2027년 1월호 게재·안내', defaultStatus: 'wait', group: 'undated' },
+  { id: 'e-sh', org: 'SH(서울주택도시개발공사)', title: 'SH 청렴일보 팩트체커', date: '', prize: '커피쿠폰 (100명)', how: '개별 연락', defaultStatus: 'wait', group: 'undated' },
+  { id: 'e-komir', org: '한국광해광업공단', title: '도전! 광업 골든벨 (100점)', date: '', prize: '커피 1만 원 (25명)', how: '개별 연락', defaultStatus: 'wait', group: 'undated' },
+  { id: 'e-kr', org: '국가철도공단', title: '철길로 미래로 OX 퀴즈', date: '', prize: '네이버페이 2만 원 (10명)', how: '1+2월호 공지·개별 통보', defaultStatus: 'wait', group: 'undated' },
+  { id: 'e-nps-cs', org: '국민연금공단', title: '새 단장 기념 초성 퀴즈', date: '', prize: '다이소 5천 원 (60명)', how: '12월 중 개별 발송', defaultStatus: 'wait', group: 'undated' },
+  { id: 'e-moe', org: '교육부', title: '행복한교육 겨울호 이벤트', date: '', prize: '공고 미표기', how: '12/31 마감', defaultStatus: 'wait', group: 'undated' },
+  { id: 'e-kead', org: '한국장애인고용공단', title: '장애인과 일터 12월 초성퀴즈', date: '', prize: '음료 기프티콘 (10명)', how: '개별 연락', defaultStatus: 'wait', group: 'undated' },
+  { id: 'e-seocho', org: '서울 서초구', title: '12월호 통계 OX 퀴즈', date: '2026-12-21', prize: '커피쿠폰', how: '12/21 개별 문자', defaultStatus: 'wait', group: 'undated' },
+  { id: 'e-donghak', org: '동학농민혁명기념재단', title: '12월 홈페이지 퀴즈', date: '', prize: '네이버페이 1만 원 (30명)', how: '12/25 마감 · 개별 연락', defaultStatus: 'wait', group: 'undated' },
+  { id: 'e-krc', org: '한국농어촌공사', title: '흙사랑 물사랑 독자마당②', date: '', prize: '배민 5만 (2)·투썸 5천 (20)', how: '12/31 마감 후 추첨', defaultStatus: 'wait', group: 'undated' },
+  { id: 'e-nl', org: '국립중앙도서관', title: '오늘의 도서관 12월호 퀴즈', date: '', prize: '경품 추첨', how: '다음 호 게재·개별 연락', defaultStatus: 'wait', group: 'undated' },
+  { id: 'e-hanam', org: '하남시', title: '12월 청정하남 독자퀴즈', date: '2026-12-27', prize: '기프티콘', how: '12/27 전후 문자', defaultStatus: 'wait', group: 'undated' },
+  { id: 'e-food', org: '식품안전정보원', title: '식품이력 퀴즈 (12/7 응모)', date: '2026-12-18', prize: '경품 추첨', how: '12/18 개별 연락', defaultStatus: 'wait', group: 'undated' },
+  { id: 'e-rice', org: '2026 쌀력고사', title: '100점 응시 (12/7 응모)', date: '2026-12-17', prize: '경품 추첨', how: '12/17 문자 (미수신)', defaultStatus: 'lose', group: 'done' },
+
+  { id: 'e-mpva', org: '국가보훈부', title: '보훈문화 종합 포털 퀴즈', date: '2026-12-23', prize: '모바일 상품권 (100명)', how: '명단 확인 완료', defaultStatus: 'lose', group: 'done' },
+  { id: 'e-mediastat', org: '방송통계포털', title: '12월 OX 퀴즈', date: '2026-12-23', prize: '경품 추첨', how: '12/24 명단 확인 완료', defaultStatus: 'lose', group: 'done' },
+  { id: 'e-mois-1', org: '행정안전부', title: '사회연대경제 능력고사', date: '2026-12-24', prize: '3종 총 360명', how: '12/24 명단 확인 완료', defaultStatus: 'lose', group: 'done' },
+  { id: 'e-mois-2', org: '행정안전부', title: '사회연대경제 타입테스트', date: '2026-12-24', prize: '3종 총 360명', how: '12/24 명단 확인 완료', defaultStatus: 'lose', group: 'done' },
+  { id: 'e-mois-3', org: '행정안전부', title: '사회연대경제 퍼즐', date: '2026-12-24', prize: '3종 총 360명', how: '12/24 명단 확인 완료', defaultStatus: 'lose', group: 'done' }
+];
+
+const FILTERS = [
+  { id: 'dated', label: '발표일 있음' },
+  { id: 'all', label: '전체' },
+  { id: 'undated', label: '개별·미정' },
+  { id: 'win', label: '당첨' },
+  { id: 'lose', label: '미당첨' }
+];
+
+let activeFilter = sessionStorage.getItem('apptech_filter') || 'dated';
+let toastTimer = null;
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 1400);
+}
+
+function getQuizDone(id) { return localStorage.getItem('quiz:' + id) === '1'; }
+function toggleQuizDone(id) {
+  localStorage.setItem('quiz:' + id, getQuizDone(id) ? '0' : '1');
+  renderQuizzes();
+  updateStats();
+}
+
+function getEntryStatus(entry) { return localStorage.getItem('entry:' + entry.id) || entry.defaultStatus; }
+function cycleEntryStatus(entry) {
+  const cur = getEntryStatus(entry);
+  const next = cur === 'wait' ? 'win' : (cur === 'win' ? 'lose' : 'wait');
+  localStorage.setItem('entry:' + entry.id, next);
+  renderEntries();
+  updateStats();
+  showToast(entry.org + ' · ' + (next === 'win' ? '당첨' : next === 'lose' ? '미당첨' : '대기'));
+}
+
+function formatDday(dateStr) {
+  if (!dateStr) return { text: '개별·미정', cls: 'muted' };
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const diff = Math.round((new Date(y, m - 1, d) - today) / 86400000);
+  if (diff === 0) return { text: 'D-DAY', cls: 'today' };
+  if (diff > 0 && diff <= 3) return { text: 'D-' + diff, cls: 'soon' };
+  if (diff > 0) return { text: 'D-' + diff, cls: '' };
+  return { text: dateStr.slice(5).replace('-', '/'), cls: 'muted' };
+}
+
+function statusPill(status) {
+  if (status === 'win') return { text: '당첨', cls: 'pill-green' };
+  if (status === 'lose') return { text: '미당첨', cls: 'pill-red' };
+  return { text: '대기', cls: 'pill-blue' };
+}
+
+function copyText(text, btn) {
+  const done = () => {
+    btn.classList.add('copied');
+    const prev = btn.textContent;
+    btn.textContent = '복사됨';
+    showToast('"' + text + '" 복사했어요');
+    setTimeout(() => { btn.classList.remove('copied'); btn.textContent = prev; }, 1000);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else {
+    fallbackCopy(text, done);
+  }
+}
+
+function fallbackCopy(text, cb) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta);
+  cb();
+}
+
+function renderQuizzes() {
+  const list = document.getElementById('quizList');
+  list.innerHTML = '';
+  QUIZZES.forEach(q => {
+    const row = document.createElement('div');
+    const done = q.type === 'answer' && getQuizDone(q.id);
+    row.className = 'quiz-row' + (done ? ' done' : '');
+
+    if (q.type === 'answer') {
+      const checkBtn = document.createElement('button');
+      checkBtn.className = 'check-btn';
+      checkBtn.setAttribute('aria-label', q.name + ' 완료 표시');
+      checkBtn.innerHTML = '<span class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>';
+      checkBtn.onclick = () => toggleQuizDone(q.id);
+      row.appendChild(checkBtn);
+    }
+
+    const info = document.createElement('div');
+    info.className = 'quiz-info';
+    info.innerHTML = '<div class="quiz-name"></div><div class="quiz-desc"></div>';
+    info.children[0].textContent = q.name;
+    info.children[1].textContent = q.desc;
+    row.appendChild(info);
+
+    if (q.type === 'answer') {
+      const btn = document.createElement('button');
+      btn.className = 'copy-btn';
+      btn.textContent = q.answer;
+      btn.onclick = () => copyText(q.answer, btn);
+      row.appendChild(btn);
+    } else {
+      const pill = document.createElement('span');
+      pill.className = 'status-pill ' + q.badgeClass;
+      pill.textContent = q.badge;
+      row.appendChild(pill);
+    }
+    list.appendChild(row);
+  });
+}
+
+function renderFilters() {
+  const wrap = document.getElementById('filterChips');
+  wrap.innerHTML = '';
+  FILTERS.forEach(f => {
+    const btn = document.createElement('button');
+    btn.className = 'chip' + (activeFilter === f.id ? ' active' : '');
+    btn.textContent = f.label;
+    btn.onclick = () => {
+      activeFilter = f.id;
+      sessionStorage.setItem('apptech_filter', activeFilter);
+      renderFilters();
+      renderEntries();
+    };
+    wrap.appendChild(btn);
+  });
+}
+
+function renderEntries() {
+  const list = document.getElementById('entryList');
+  list.innerHTML = '';
+  const filtered = ENTRIES.filter(e => {
+    const st = getEntryStatus(e);
+    if (activeFilter === 'all') return true;
+    if (activeFilter === 'dated') return e.group === 'dated' && st === 'wait';
+    if (activeFilter === 'undated') return e.group === 'undated' && st === 'wait';
+    if (activeFilter === 'win') return st === 'win';
+    if (activeFilter === 'lose') return st === 'lose';
+    return true;
+  });
+
+  document.getElementById('entryCountMeta').textContent = filtered.length + '건';
+  if (!filtered.length) {
+    const empty = document.createElement('div');
+    empty.className = 'section-note';
+    empty.style.textAlign = 'center';
+    empty.textContent = '해당 항목이 아직 없어요.';
+    list.appendChild(empty);
+    return;
+  }
+
+  filtered.forEach(e => {
+    const st = getEntryStatus(e);
+    const dd = formatDday(e.date);
+    const pill = statusPill(st);
+    const row = document.createElement('button');
+    row.className = 'entry-row';
+    row.onclick = () => cycleEntryStatus(e);
+
+    const main = document.createElement('div');
+    main.className = 'entry-main';
+    main.innerHTML = '<div class="entry-org"></div><div class="entry-sub"></div>';
+    main.children[0].textContent = e.org;
+    main.children[1].textContent = e.title + ' · ' + e.prize;
+
+    const right = document.createElement('div');
+    right.className = 'entry-right';
+    const ddEl = document.createElement('span');
+    ddEl.className = 'dday ' + dd.cls;
+    ddEl.textContent = dd.text;
+    const pEl = document.createElement('span');
+    pEl.className = 'status-pill ' + pill.cls;
+    pEl.textContent = pill.text;
+    right.appendChild(ddEl);
+    right.appendChild(pEl);
+
+    row.appendChild(main);
+    row.appendChild(right);
+    list.appendChild(row);
+  });
+}
+
+function updateStats() {
+  const answerable = QUIZZES.filter(q => q.type === 'answer');
+  const doneCount = answerable.filter(q => getQuizDone(q.id)).length;
+  document.getElementById('quizDoneStat').textContent = doneCount + '/' + answerable.length;
+
+  let wait = 0, win = 0;
+  ENTRIES.forEach(e => {
+    const st = getEntryStatus(e);
+    if (st === 'wait') wait++;
+    if (st === 'win') win++;
+  });
+  document.getElementById('totalCount').textContent = ENTRIES.length;
+  document.getElementById('waitStat').textContent = wait + '건';
+  document.getElementById('winStat').textContent = win + '건';
+}
+
+function updateTodayLabel() {
+  const now = new Date();
+  const days = ['일', '월', '화', '수', '목', '금', '토'];
+  document.getElementById('todayLabel').textContent =
+    now.getFullYear() + '.' + String(now.getMonth() + 1).padStart(2, '0') + '.' + String(now.getDate()).padStart(2, '0') + ' (' + days[now.getDay()] + ')';
+  document.getElementById('quizMeta').textContent = (now.getMonth() + 1) + '월 ' + now.getDate() + '일';
+}
+
+// PWA install banner
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBanner').classList.add('show');
+});
+document.getElementById('installBtn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('installBanner').classList.remove('show');
+});
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+updateTodayLabel();
+renderQuizzes();
+renderFilters();
+renderEntries();
+updateStats();
+</script>
+</body>
+</html>
