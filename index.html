@@ -465,7 +465,7 @@
       <section class="card">
         <div class="card-head">
           <h2 class="card-title">오늘의 퀴즈 정답</h2>
-          <span class="card-meta" id="quizMeta">12월 28일</span>
+          <span class="card-meta" id="quizMeta">12월 29일</span>
         </div>
         <div class="quiz-list" id="quizList"></div>
         <p class="hint-line">정답 버튼을 누르면 복사되고, 왼쪽 네모로 입력 완료를 표시해요.</p>
@@ -508,13 +508,13 @@
 
 <script>
 const QUIZZES = [
-  { id: 'q-1228-kb-08', name: '카뱅 AI 이모지 · 08:00', desc: '운송수단 이모지', answer: '플랫폼', type: 'answer' },
-  { id: 'q-1228-kb-ox', name: '카뱅 OX 퀴즈 · 08:00', desc: 'Apple Pay 실물카드 취소', answer: 'X', type: 'answer' },
-  { id: 'q-1228-kp-10', name: '카페이 퀴즈타임 · 10:00', desc: '연말정산 기부 빈칸', answer: '고향사랑', type: 'answer' },
-  { id: 'q-1228-kb-12', name: '카뱅 AI 이모지 · 12:00', desc: '금융 관련 이모지', answer: '명세서', type: 'answer' },
-  { id: 'q-1228-kp-13', name: '카페이 퀴즈타임 · 13:00', desc: '내 보험 탐험 빈칸', answer: '보너스', type: 'answer' },
-  { id: 'q-1228-kb-20', name: '카뱅 AI 이모지 · 20:00', desc: '자연 관련 이모지 (캐치원 기준)', answer: '엽록체', type: 'answer' },
-  { id: 'q-1228-np-09', name: '네이버페이 클릭 · 09:00', desc: '하루 1회 시도 완료', badge: '보안 중단', badgeClass: 'pill-amber', type: 'pending' }
+  { id: 'q-1229-kb-08', name: '카뱅 AI 이모지 · 08:00', desc: '음식 관련 이모지', answer: '반죽', type: 'answer' },
+  { id: 'q-1229-kb-ox', name: '카뱅 OX 퀴즈 · 08:00', desc: '후불교통카드 Apple Pay 추가', answer: 'X', type: 'answer' },
+  { id: 'q-1229-np-09', name: '네이버페이 클릭 · 09:00', desc: '하루 1회 시도 예정', badge: '09:00 예정', badgeClass: 'pill-quiet', type: 'pending' },
+  { id: 'q-1229-kp-10', name: '카페이 퀴즈타임 · 10:00', desc: '오전 회차 공개 전', badge: '10:00 예정', badgeClass: 'pill-quiet', type: 'pending' },
+  { id: 'q-1229-kb-12', name: '카뱅 AI 이모지 · 12:00', desc: '금융 관련 이모지', badge: '12:00 예정', badgeClass: 'pill-quiet', type: 'pending' },
+  { id: 'q-1229-kp-13', name: '카페이 퀴즈타임 · 13:00', desc: '오후 회차 공개 전', badge: '13:00 예정', badgeClass: 'pill-quiet', type: 'pending' },
+  { id: 'q-1229-kb-20', name: '카뱅 AI 이모지 · 20:00', desc: '자연 관련 이모지', badge: '20:00 예정', badgeClass: 'pill-quiet', type: 'pending' }
 ];
 
 const ENTRIES = [
