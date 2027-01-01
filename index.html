@@ -465,7 +465,7 @@
       <section class="card">
         <div class="card-head">
           <h2 class="card-title">오늘의 퀴즈 정답</h2>
-          <span class="card-meta" id="quizMeta">1월 1일</span>
+          <span class="card-meta" id="quizMeta">1월 2일</span>
         </div>
         <div class="quiz-list" id="quizList"></div>
         <p class="hint-line">정답 버튼을 누르면 복사되고, 왼쪽 네모로 입력 완료를 표시해요.</p>
@@ -501,12 +501,12 @@
 
 <script>
 const QUIZZES = [
-  { id: 'q-0101-kb-08', name: '카뱅 AI 이모지 · 08:00', desc: '금융 관련 이모지 (퀴즈벨·위키트리·캐치원·QUIZDAY)', answer: '외환', type: 'answer' },
-  { id: 'q-0101-np-09', name: '네이버페이 클릭 · 09:00', desc: '하루 1회 시도 완료', badge: '보안 중단', badgeClass: 'pill-amber', type: 'pending' },
-  { id: 'q-0101-kp-10', name: '카페이 퀴즈타임 · 10:00', desc: '13:17 재확인 미출제', badge: '미출제', badgeClass: 'pill-gray', type: 'pending' },
-  { id: 'q-0101-kb-12', name: '카뱅 AI 이모지 · 12:00', desc: '자연 관련 이모지 (퀴즈벨·캐치원)', answer: '조경', type: 'answer' },
-  { id: 'q-0101-kp-13', name: '카페이 퀴즈타임 · 13:00', desc: '13:17 재확인 미출제', badge: '미출제', badgeClass: 'pill-gray', type: 'pending' },
-  { id: 'q-0101-kb-20', name: '카뱅 AI 이모지 · 20:00', desc: '사물 관련 이모지 (캐치원 기준)', answer: '설비공', type: 'answer' }
+  { id: 'q-0102-kb-08', name: '카뱅 AI 이모지 · 08:00', desc: '금융 관련 이모지 (퀴즈벨·캐치원·오늘의퀴즈정답)', answer: '변동금리', type: 'answer' },
+  { id: 'q-0102-np-09', name: '네이버페이 클릭 · 09:00', desc: '하루 1회 시도 예정', badge: '대기', badgeClass: 'pill-gray', type: 'pending' },
+  { id: 'q-0102-kp-10', name: '카페이 퀴즈타임 · 10:00', desc: '10:05 확인 예정', badge: '대기', badgeClass: 'pill-gray', type: 'pending' },
+  { id: 'q-0102-kb-12', name: '카뱅 AI 이모지 · 12:00', desc: '음식 관련 이모지 (12:05 예정)', badge: '대기', badgeClass: 'pill-gray', type: 'pending' },
+  { id: 'q-0102-kp-13', name: '카페이 퀴즈타임 · 13:00', desc: '13:05 확인 예정', badge: '대기', badgeClass: 'pill-gray', type: 'pending' },
+  { id: 'q-0102-kb-20', name: '카뱅 AI 이모지 · 20:00', desc: '자연 관련 이모지 (20:05 예정)', badge: '대기', badgeClass: 'pill-gray', type: 'pending' }
 ];
 
 const ENTRIES = [
